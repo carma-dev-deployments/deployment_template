@@ -1,37 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>No Deployment Yet</title>
-    <style>
-      body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        font-family: Arial, sans-serif; /* Non-serif font */
-        background-color: #f4f4f4;
-      }
-      .container {
-        text-align: center;
-      }
-      .message {
-        margin-top: 20px;
-        font-size: 24px;
-        color: #333;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <!-- Update 'logo.png' to the path of your logo file or URL -->
-      <img
-        src="https://cismet.de/images/cismet_signet_rgb_buntesC.png"
-        alt="Company Logo"
-      />
-      <div class="message">No deployment yet</div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>carma dev deployment · cismet</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem('carma-dev-dashboard:theme'); } catch { /* ignore */ }
+    document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  })();
+</script>
+<link rel="stylesheet" href="/fonts/nunito-sans.css">
+<link rel="stylesheet" href="/deployment_template/page.css">
+</head>
+<body>
+<div class="bar">
+  <a href="https://cismet.de" aria-label="cismet GmbH"><img class="wm-light" src="/cismet-wordmark-light.svg" alt="cismet"><img class="wm-dark" src="/cismet-wordmark-dark.svg" alt="cismet"></a>
+  <span class="sep" aria-hidden="true"></span>
+  <a class="app" href="/">carma dev deployments</a>
+</div>
+
+<main>
+  <section id="pending" hidden>
+    <p class="kicker">carma · dev branch</p>
+    <h1><span id="pendingRepo"></span> is not published yet</h1>
+    <p>This repository was just created by the first dev deploy of the app. Its build replaces this page as soon as the deploy run has finished, usually within a few minutes. Reload the page then.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/cismet/carma/actions/workflows/deployment.yml">Deploy runs</a>
+      <a class="btn" href="/">All dev deployments</a>
     </div>
-  </body>
+  </section>
+
+  <section id="template">
+    <p class="kicker">carma · dev branch</p>
+    <h1>Template for the dev deployment repositories</h1>
+    <p>Every app of <a href="https://github.com/cismet/carma">cismet/carma</a> that has a <code>dev</code> target in <code>deployment-config.json</code> is built into its own repository in this organization. Each of them is created from this template.</p>
+    <ul>
+      <li><strong>Address:</strong> <code>https://carma-dev-deployments.github.io/&lt;repository&gt;/</code>, the repository name being <code>prj</code> of the dev target. It often differs from the app name, for example <code>topicmaps-xandride</code> for <code>x-and-ride</code>.</li>
+      <li><strong>Updates:</strong> a push to <code>dev</code> rebuilds the apps it touches. A single app can be deployed by hand from the Deployment workflow with target <code>dev</code>.</li>
+      <li><strong>New apps:</strong> the first dev deploy creates the repository from this template and turns on GitHub Pages.</li>
+      <li><strong>Commit:</strong> the newest commit on <code>gh-pages</code> names the carma commit the build comes from, <code class="nw">deploy: cismet/carma@&lt;sha&gt;</code>.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="/">All dev deployments</a>
+      <a class="btn" href="https://github.com/cismet/carma/actions/workflows/deployment.yml">Deploy runs</a>
+    </div>
+  </section>
+</main>
+
+<script>
+  // In a fresh repository the template's gh-pages branch is copied along, so this page shows
+  // at /<repository>/ until the first build lands. At /deployment_template/ it explains the template.
+  const name = decodeURIComponent(location.pathname.split('/')[1] || '');
+  if (name && name !== 'deployment_template') {
+    document.title = `${name}: not published yet`;
+    document.getElementById('pendingRepo').textContent = name;
+    document.getElementById('pending').hidden = false;
+    document.getElementById('template').hidden = true;
+  }
+</script>
+</body>
 </html>
